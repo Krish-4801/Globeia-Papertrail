@@ -9,8 +9,6 @@ import {
   type ActionType,
 } from "../shared/types";
 import { ApiError, api, post } from "./api";
-import { PlanningForm } from "./Planning";
-import { effectiveDeadline } from "../shared/types";
 
 const nextAction: Record<Stage, string> = {
   RECEIVED: "Check the documents.",
@@ -150,15 +148,6 @@ export function Details({
           {order.stageSince}
         </div>
       </div>
-      <p>
-        <strong>Service target:</strong>{" "}
-        {order.planning?.serviceTargetDate || "Unknown"} ·{" "}
-        <strong>Priority deadline:</strong>{" "}
-        {effectiveDeadline(order) || "Unknown"}
-      </p>
-      {!delivered && (
-        <PlanningForm key={order.reference} order={order} refresh={refresh} />
-      )}
       {held && (
         <p>
           <strong>Hold reason:</strong>{" "}

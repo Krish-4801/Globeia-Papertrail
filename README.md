@@ -21,16 +21,20 @@ The app reads and writes `papertrail.sqlite` in the project root. An existing SQ
 
 The application lives in `client/` (React screens), `server/` (API and business rules), and `shared/` (order types).
 
-## Demo rules
+## Assumptions and demo rules
 
-Service targets were not supplied. The dashboard uses the earlier of the customer `neededBy` date and a manually entered service target date. Undelivered orders without either are marked as needing review. Service targets are not calculated automatically. Deadline comparisons use 11 January 2027 and ignore public holidays. Holds do not pause deadlines. Hold counts overlap deadline counts; stage filtering shows held orders under On hold. History uses actual timestamps and imported stages are initial states; earlier history is unknown. Delivered means an operator marked the order delivered. PT-1009 has a missing hold reason and is flagged for review.
+These are choices for the demo and should be confirmed with the operations lead before they are treated as business policy.
 
-The demo operations interface has no authentication. Names in history are self-reported and customer reference plus email is not strong verification. This setup is for local demonstration.
+- **Dates and deadlines:** The customer `neededBy` date is used as the available deadline. Service targets were not supplied, so the app does not calculate them. An undelivered order without `neededBy` is marked **Needs review**, not on track.
+- **Demo date:** Deadline comparisons use 11 January 2027. Working days are Monday through Friday; public holidays are not excluded. The at-risk window ends two working days after the demo date and includes dates up to that boundary. Update timestamps use the actual time instead of the demo date.
+- **Deadline labels:** An undelivered order is **Late** if its deadline is before the demo date, **At risk** if it is due from the demo date through the two-working-day boundary, and **On track** if it is later. Delivered orders have a separate status.
+- **Holds:** A hold does not pause the deadline. Hold status and deadline status are separate, so a held order can also be late or at risk. The stage filter shows a held order under **On hold**; resuming returns it to its saved stage. A new hold requires a reason. PT-1009 was supplied without one and is shown as needing review.
+- **Workflow:** Orders advance one stage at a time. Delivered means an operator marked the order delivered; no delivery confirmation is checked. Backward transitions, cancellation, rejection, refunds, and rework are not defined in this demo.
+- **Imported data and history:** A supplied stage is treated as the initial known state; earlier events are not invented. PT-1007 and PT-1008 have different references and are treated as separate orders. Lookup trims the reference and email, and compares them without regard to case.
+- **Demo access:** The operations interface has no staff login, names in history are self-reported, and reference plus email is a lightweight customer lookup rather than strong identity verification. Customer responses omit internal history and hold reasons.
 
 ## Priority work list
 
-The list starts with work explicitly marked actionable. An override reason moves eligible work ahead of the selected ranking. The default ranking uses the earlier of the customer date and manually entered service target; missing deadlines are shown for review. Other rankings use receipt date, time in status, or stage. Delivered and waiting orders are excluded. Unconfirmed work and actionable holds can be included explicitly.
+Choose how many open orders to show and rank them by earliest needed-by date, oldest receipt, longest in the current status, or closest to completion. The default uses the needed-by date; missing dates sort last. Ties use receipt date and reference. Delivered orders are excluded. Held orders are excluded by default but can be included; the list also shows the number of held orders that are late or at risk.
 
-In an order’s Priority planning section, staff can record a service target, actionability, estimate, owner, required skill, override reason, and whether a hold follow-up counts toward the order limit. A status change resets actionability to unconfirmed. The priority list shows the customer needed-by date and deadline status; open the order to see its service target and other planning details. A held follow-up marked as not counting does not use an order slot.
-
-This can rank badly if entered dates are wrong, or an escalation overrides a more urgent order. Before expanding, ask the lead how to verify actionability, estimate task duration, and resolve competing commitments.
+This can pick poorly when an order has no needed-by date but is urgent, or when an order is waiting on someone else. Before building more, ask the operations lead how to identify actionable work and determine service deadlines.

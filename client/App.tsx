@@ -1,10 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  effectiveDeadline,
-  stageNames,
-  serviceNames,
-  type OrderListItem,
-} from "../shared/types";
+import { stageNames, serviceNames, type OrderListItem } from "../shared/types";
 import { api } from "./api";
 import { Details } from "./Details";
 import { Customer } from "./Customer";
@@ -58,9 +53,7 @@ export function App() {
     .sort(
       (a, b) =>
         priority[a.deadlineStatus] - priority[b.deadlineStatus] ||
-        (effectiveDeadline(a) || "9999").localeCompare(
-          effectiveDeadline(b) || "9999",
-        ) ||
+        (a.neededBy || "9999").localeCompare(b.neededBy || "9999") ||
         a.reference.localeCompare(b.reference),
     );
   const counts: [string, number][] = [
@@ -114,10 +107,9 @@ export function App() {
               </button>
             </div>
             <div className="notice">
-              Deadline comparison date: <strong>11 Jan 2027</strong>. The
-              earlier of the customer needed-by date and service target is used
-              where available; missing deadlines need review. Holds do not pause
-              deadlines.
+              Deadline comparison date: <strong>11 Jan 2027</strong>. Customer
+              needed-by dates are used where available; missing deadlines need
+              review. Holds do not pause deadlines.
             </div>
             <div className="counts" aria-label="Order counts">
               {counts.map(([label, n]) => (
@@ -265,9 +257,8 @@ export function App() {
               </button>
             </div>
             <div className="notice">
-              Deadline comparison date: <strong>11 Jan 2027</strong>. The
-              earlier of the customer needed-by date and service target is used
-              where available.
+              Deadline comparison date: <strong>11 Jan 2027</strong>. Customer
+              needed-by dates are used where available.
             </div>
             <Priority
               orders={orders}

@@ -79,45 +79,4 @@ test("SQLite API seeds once, persists updates and rejects stale actions", async 
   );
   assert.equal(updated.stage, "SUBMITTED");
   assert.equal(updated.version, 2);
-  const planning = {
-    serviceTargetDate: "2027-01-10",
-    actionability: "actionable",
-    estimatedMinutes: 30,
-    owner: "Sam",
-    skill: "Review",
-    overrideReason: "Urgent commitment",
-    followUpCounts: true,
-  };
-  const planPath = "/api/orders/PT-1001/planning";
-  assert.equal(
-    (
-      await post(planPath, {
-        actor: "Sam",
-        version: 2,
-        planning: { ...planning, serviceTargetDate: "2027-02-30" },
-      })
-    ).status,
-    400,
-  );
-  assert.equal(
-    (await post(planPath, { actor: "Sam", version: 2, planning })).status,
-    200,
-  );
-  assert.equal(
-    (await post(planPath, { actor: "Sam", version: 2, planning })).status,
-    409,
-  );
-  const planned = (await get("/api/orders")).body.find(
-    (o: { reference: string }) => o.reference === "PT-1001",
-  );
-  assert.equal(planned.deadlineStatus, "late");
-  assert.equal(planned.planning.actionability, "actionable");
-  assert.equal(
-    (await post(action, { type: "advance", actor: "Sam", version: 3 })).status,
-    200,
-  );
-  const advanced = (await get("/api/orders")).body.find(
-    (o: { reference: string }) => o.reference === "PT-1001",
-  );
-  assert.equal(advanced.planning.actionability, "unknown");
 });

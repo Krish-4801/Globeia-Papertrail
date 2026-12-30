@@ -261,11 +261,6 @@ td {
 .lookup form button {
   justify-self: start;
 }
-#customerResult:not(:empty) {
-  border-top: 1px solid #e0e7ee;
-  margin-top: 20px;
-  padding-top: 18px;
-}
 li {
   margin-bottom: 8px;
 }
@@ -312,19 +307,6 @@ small {
   padding: 10px 0;
 }
 .priority-controls .check-label input {
-  width: auto;
-}
-.planning-form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
-  align-items: end;
-}
-.planning-form .check-label {
-  flex-direction: row;
-  align-items: center;
-}
-.planning-form .check-label input {
   width: auto;
 }
 .priority-panel details {

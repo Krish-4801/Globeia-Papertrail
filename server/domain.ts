@@ -1,5 +1,4 @@
 import {
-  effectiveDeadline,
   stages,
   stageNames,
   type ActionType,
@@ -28,12 +27,12 @@ export function addWorkingDays(date: string, days: number): string {
 }
 // Missing service targets are unknown, rather than assumed to be on track.
 export function deadlineStatus(
-  o: Pick<Order, "stage" | "neededBy" | "planning">,
+  o: Pick<Order, "stage" | "neededBy">,
   today = TODAY,
 ): DeadlineStatus {
   parseDate(today);
   if (o.stage === "DELIVERED") return "delivered";
-  const due = effectiveDeadline(o);
+  const due = o.neededBy;
   if (!due) return "needs review";
   parseDate(due);
   if (due < today) return "late";

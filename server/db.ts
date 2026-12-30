@@ -57,7 +57,7 @@ export function getOrder(reference: string): Order | undefined {
 export function saveOrder(
   order: Order,
   changes: Partial<
-    Pick<Order, "stage" | "heldFrom" | "holdReason" | "stageSince" | "planning">
+    Pick<Order, "stage" | "heldFrom" | "holdReason" | "stageSince">
   >,
   history: HistoryEntry,
 ): boolean {

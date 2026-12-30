@@ -1,7 +1,6 @@
 import express from "express";
 import { fileURLToPath } from "node:url";
 import { listOrders, getOrder, saveOrder } from "./db";
-import { validatePlanning } from "./planning";
 import { deadlineStatus, transition } from "./domain";
 import type { ActionType, Order } from "../shared/types";
 
@@ -63,54 +62,11 @@ app.post("/api/orders/:reference/action", async (req, res) => {
       error: error instanceof Error ? error.message : "Invalid action",
     });
   }
-  // Actionability must be confirmed again after a stage or hold change.
-  const changes = {
-    ...result.changes,
-    ...(o.planning
-      ? { planning: { ...o.planning, actionability: "unknown" as const } }
-      : {}),
-  };
-  const updated = saveOrder(o, changes, {
+  const updated = saveOrder(o, result.changes, {
     at: now.toISOString(),
     actor: actor.trim(),
     detail: result.detail,
   });
-  if (!updated)
-    return void res.status(409).json({
-      error: "This order changed. The latest details have been loaded.",
-    });
-  res.json({ ok: true });
-});
-app.post("/api/orders/:reference/planning", async (req, res) => {
-  const order = getOrder(req.params.reference);
-  if (!order) return void res.status(404).json({ error: "Order not found." });
-  const { version, actor, planning } = req.body ?? {};
-  if (!Number.isInteger(version) || version !== order.version)
-    return void res.status(409).json({
-      error: "This order changed. The latest details have been loaded.",
-    });
-  if (typeof actor !== "string" || !actor.trim() || actor.trim().length > 100)
-    return void res
-      .status(400)
-      .json({ error: "Enter your name (up to 100 characters)." });
-  let updatedPlanning;
-  try {
-    updatedPlanning = validatePlanning(planning);
-  } catch (error) {
-    return void res.status(400).json({
-      error:
-        error instanceof Error ? error.message : "Invalid planning details.",
-    });
-  }
-  const updated = saveOrder(
-    order,
-    { planning: updatedPlanning },
-    {
-      at: new Date().toISOString(),
-      actor: actor.trim(),
-      detail: "Updated priority planning details",
-    },
-  );
   if (!updated)
     return void res.status(409).json({
       error: "This order changed. The latest details have been loaded.",

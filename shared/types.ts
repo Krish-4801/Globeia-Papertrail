@@ -28,7 +28,6 @@ export interface Order {
   holdReason: string | null;
   version: number;
   history: HistoryEntry[];
-  planning?: Planning;
 }
 export type OrderListItem = Omit<Order, "history"> & {
   deadlineStatus: DeadlineStatus;
@@ -53,31 +52,3 @@ export const serviceNames: Record<Service, string> = {
   APOSTILLE: "Apostille",
   FINGERPRINT: "Fingerprint",
 };
-
-export type Actionability = "unknown" | "actionable" | "waiting";
-export interface Planning {
-  serviceTargetDate: string | null;
-  actionability: Actionability;
-  estimatedMinutes: number | null;
-  owner: string;
-  skill: string;
-  overrideReason: string;
-  followUpCounts: boolean;
-}
-export const emptyPlanning: Planning = {
-  serviceTargetDate: null,
-  actionability: "unknown",
-  estimatedMinutes: null,
-  owner: "",
-  skill: "",
-  overrideReason: "",
-  followUpCounts: true,
-};
-export function effectiveDeadline(
-  order: Pick<Order, "neededBy" | "planning">,
-): string | null {
-  const dates = [order.neededBy, order.planning?.serviceTargetDate].filter(
-    (value): value is string => Boolean(value),
-  );
-  return dates.sort()[0] ?? null;
-}

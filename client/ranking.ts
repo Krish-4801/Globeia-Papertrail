@@ -1,4 +1,4 @@
-import { effectiveDeadline, stages, type OrderListItem } from "../shared/types";
+import { stages, type OrderListItem } from "../shared/types";
 
 export type Ranking = "deadline" | "received" | "stage-wait" | "completion";
 
@@ -9,9 +9,7 @@ export function rankOrders(
   includeHeld: boolean,
 ): OrderListItem[] {
   const deadline = (a: OrderListItem, b: OrderListItem) =>
-    (effectiveDeadline(a) ?? "9999").localeCompare(
-      effectiveDeadline(b) ?? "9999",
-    );
+    (a.neededBy ?? "9999").localeCompare(b.neededBy ?? "9999");
   const received = (a: OrderListItem, b: OrderListItem) =>
     a.receivedOn.localeCompare(b.receivedOn);
   const stageIndex = (o: OrderListItem) =>
@@ -39,11 +37,7 @@ export function rankOrders(
           break;
       }
       return (
-        Number(Boolean(b.planning?.overrideReason)) -
-          Number(Boolean(a.planning?.overrideReason)) ||
-        comparison ||
-        received(a, b) ||
-        a.reference.localeCompare(b.reference)
+        comparison || received(a, b) || a.reference.localeCompare(b.reference)
       );
     });
 }

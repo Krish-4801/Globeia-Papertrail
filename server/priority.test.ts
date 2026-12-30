@@ -56,39 +56,3 @@ test("rankings exclude delivered and optionally include held orders", () => {
   assert.deepEqual(refs("completion", true), ["PT-2", "PT-3", "PT-1"]);
   assert.equal(orders[0].reference, "PT-1");
 });
-
-test("service targets, overrides and time estimates influence the plan", async () => {
-  const { selectWork } = await import("../client/selection");
-  const { emptyPlanning } = await import("../shared/types");
-  const first = {
-    ...orders[0],
-    planning: {
-      ...emptyPlanning,
-      serviceTargetDate: "2027-01-10",
-      estimatedMinutes: 90,
-    },
-  };
-  const second = {
-    ...orders[1],
-    planning: {
-      ...emptyPlanning,
-      estimatedMinutes: 30,
-      overrideReason: "Escalated",
-    },
-  };
-  const held = {
-    ...orders[2],
-    planning: { ...emptyPlanning, estimatedMinutes: 10, followUpCounts: false },
-  };
-  const ranked = rankOrders([first, second, held], "deadline", true);
-  assert.equal(ranked[0].reference, "PT-2");
-  const plan = selectWork(ranked, 1, 40);
-  assert.deepEqual(
-    plan.shown.map((o) => o.reference),
-    ["PT-2", "PT-3"],
-  );
-  assert.equal(plan.counted, 1);
-  assert.equal(plan.used, 40);
-  const noEstimate = selectWork([orders[0]], 2, 60);
-  assert.equal(noEstimate.missingEstimates.length, 1);
-});
